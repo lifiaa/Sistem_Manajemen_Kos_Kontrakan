@@ -1,17 +1,16 @@
 package org.example.view;
 
 import org.example.util.FileUtil;
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 
 public class FormKamar extends JFrame {
-    private ListKamar parent;
-    public FormKamar(ListKamar parent) {
-        this.parent = parent;
 
-        setTitle("Form Data Kamar");
-        setSize(350, 250);
+    public FormKamar(ListKamar parent) {
+        setTitle("Form Kamar");
+        setSize(350, 300);
         setLocationRelativeTo(null);
 
         JTextField txtId = new JTextField();
@@ -24,40 +23,54 @@ public class FormKamar extends JFrame {
 
         btnSimpan.addActionListener(e -> {
             try {
-                String id = txtId.getText();
-                String nomor = txtNomor.getText();
                 double harga = Double.parseDouble(txtHarga.getText());
-                String status = cbStatus.getSelectedItem().toString();
 
                 ArrayList<String[]> data =
                         FileUtil.readCSV("data/kamar.csv");
 
                 data.add(new String[]{
-                        id, nomor, String.valueOf(harga), status
+                        txtId.getText(),
+                        txtNomor.getText(),
+                        String.valueOf(harga),
+                        cbStatus.getSelectedItem().toString()
                 });
 
                 FileUtil.writeCSV("data/kamar.csv", data);
-
-                parent.reloadData(); // 🔥 langsung muncul di tabel
+                parent.reload();
                 dispose();
 
             } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this,
-                        "Harga harus berupa angka!");
+                JOptionPane.showMessageDialog(this, "Harga harus angka!");
             }
         });
 
-        setLayout(new GridLayout(5, 2, 10, 10));
-        add(new JLabel("ID"));
-        add(txtId);
-        add(new JLabel("Nomor"));
-        add(txtNomor);
-        add(new JLabel("Harga"));
-        add(txtHarga);
-        add(new JLabel("Status"));
-        add(cbStatus);
-        add(new JLabel());
-        add(btnSimpan);
+        setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(8, 8, 8, 8);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        gbc.gridx = 0; gbc.gridy = 0;
+        add(new JLabel("ID"), gbc);
+        gbc.gridx = 1;
+        add(txtId, gbc);
+
+        gbc.gridx = 0; gbc.gridy++;
+        add(new JLabel("Nomor"), gbc);
+        gbc.gridx = 1;
+        add(txtNomor, gbc);
+
+        gbc.gridx = 0; gbc.gridy++;
+        add(new JLabel("Harga"), gbc);
+        gbc.gridx = 1;
+        add(txtHarga, gbc);
+
+        gbc.gridx = 0; gbc.gridy++;
+        add(new JLabel("Status"), gbc);
+        gbc.gridx = 1;
+        add(cbStatus, gbc);
+
+        gbc.gridx = 1; gbc.gridy++;
+        add(btnSimpan, gbc);
 
         setVisible(true);
     }

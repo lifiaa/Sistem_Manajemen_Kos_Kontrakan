@@ -1,30 +1,48 @@
 package org.example.view;
+
 import javax.swing.*;
 import java.awt.*;
 
 public class Dashboard extends JFrame {
+
     public Dashboard() {
-        setTitle("Dashboard Manajemen Kos");
-        setSize(400, 250);
+        setTitle("Sistem Manajemen Kos");
+        setSize(500, 350);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        JLabel title = new JLabel("MENU UTAMA", SwingConstants.CENTER);
-        title.setFont(new Font("Arial", Font.BOLD, 18));
+        JPanel main = new JPanel(new BorderLayout());
+        main.setBackground(new Color(245, 247, 250));
 
-        JButton btnKamar = new JButton("Data Kamar");
-        JButton btnLaporan = new JButton("Laporan");
+        JLabel title = new JLabel("SISTEM MANAJEMEN KOS", SwingConstants.CENTER);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        title.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
 
-        btnKamar.addActionListener(e -> new ListKamar());
+        JButton btnData = createButton("Data Kamar");
+        JButton btnLaporan = createButton("Laporan");
+
+        btnData.addActionListener(e -> new ListKamar());
         btnLaporan.addActionListener(e -> new LaporanKamar());
 
-        JPanel panel = new JPanel(new GridLayout(2, 1, 10, 10));
-        panel.add(btnKamar);
-        panel.add(btnLaporan);
+        JPanel menu = new JPanel(new GridLayout(2, 1, 15, 15));
+        menu.setBorder(BorderFactory.createEmptyBorder(20, 100, 20, 100));
+        menu.setBackground(main.getBackground());
+        menu.add(btnData);
+        menu.add(btnLaporan);
 
-        add(title, BorderLayout.NORTH);
-        add(panel, BorderLayout.CENTER);
+        main.add(title, BorderLayout.NORTH);
+        main.add(menu, BorderLayout.CENTER);
+        add(main);
 
         setVisible(true);
+    }
+
+    private JButton createButton(String text) {
+        JButton btn = new JButton(text);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        btn.setBackground(new Color(52, 152, 219));
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        return btn;
     }
 }
