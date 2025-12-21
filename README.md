@@ -1,4 +1,4 @@
-# Sistem Manajemen Kos/Kontrakan
+# Sistem Manajemen Kos
 
 Aplikasi "Sistem Manajemen Kos" adalah perangkat lunak berbasis Desktop (Java Swing) yang dirancang untuk membantu pemilik kos dalam mengelola data kamar, memantau status hunian, dan mengelola tarif harga secara efisien.
 
