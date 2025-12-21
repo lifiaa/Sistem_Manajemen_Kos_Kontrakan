@@ -1,42 +1,28 @@
 package org.example.util;
-
 import java.io.*;
-import java.util.ArrayList;
+import java.util.*;
 
 public class FileUtil {
+    private static final String FILE_PATH = "data/kamar.csv";
 
-    public static ArrayList<String[]> readCSV(String path) {
-        ArrayList<String[]> data = new ArrayList<>();
-        File file = new File(path);
+    public static List<String[]> read() {
+        List<String[]> data = new ArrayList<>();
+        File file = new File(FILE_PATH);
+        if (!file.getParentFile().exists()) file.getParentFile().mkdirs();
+        if (!file.exists()) return data;
 
-        try {
-            if (!file.exists()) {
-                file.getParentFile().mkdirs();
-                file.createNewFile();
-            }
-
-            BufferedReader br = new BufferedReader(new FileReader(file));
+        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
             String line;
             while ((line = br.readLine()) != null) {
-                if (!line.isEmpty()) {
-                    data.add(line.split(","));
-                }
+                if (!line.trim().isEmpty()) data.add(line.split(","));
             }
-            br.close();
-        } catch (IOException e) {
-            System.out.println("Gagal membaca file");
-        }
+        } catch (IOException e) { e.printStackTrace(); }
         return data;
     }
 
-    public static void writeCSV(String path, ArrayList<String[]> data) {
-        try (BufferedWriter bw = new BufferedWriter(new FileWriter(path))) {
-            for (String[] d : data) {
-                bw.write(String.join(",", d));
-                bw.newLine();
-            }
-        } catch (IOException e) {
-            System.out.println("Gagal menulis file");
-        }
+    public static void write(List<String[]> data) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(FILE_PATH))) {
+            for (String[] row : data) pw.println(String.join(",", row));
+        } catch (IOException e) { e.printStackTrace(); }
     }
 }

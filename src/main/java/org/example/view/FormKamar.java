@@ -1,77 +1,64 @@
 package org.example.view;
-
 import org.example.util.FileUtil;
-
 import javax.swing.*;
 import java.awt.*;
-import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 public class FormKamar extends JFrame {
+    private int editIndex = -1;
+    private String[] oldData = null;
 
-    public FormKamar(ListKamar parent) {
-        setTitle("Form Kamar");
-        setSize(350, 300);
+    public FormKamar(ListKamar parent) { initUI(parent); }
+    public FormKamar(ListKamar parent, String[] data, int index) {
+        this.oldData = data;
+        this.editIndex = index;
+        initUI(parent);
+    }
+
+    private void initUI(ListKamar parent) {
+        setTitle("Input Data Kos");
+        setSize(400, 500);
         setLocationRelativeTo(null);
+        getContentPane().setBackground(Color.decode("#F4F4F4"));
 
-        JTextField txtId = new JTextField();
-        JTextField txtNomor = new JTextField();
-        JTextField txtHarga = new JTextField();
-        JComboBox<String> cbStatus =
-                new JComboBox<>(new String[]{"Kosong", "Terisi"});
+        JPanel p = new JPanel(new GridLayout(8, 1, 10, 10));
+        p.setBackground(Color.decode("#F4F4F4"));
+        p.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
 
-        JButton btnSimpan = new JButton("Simpan");
+        JTextField txtNama = new JTextField(); txtNama.setBorder(BorderFactory.createTitledBorder("Nama Kos"));
+        JTextField txtAlamat = new JTextField(); txtAlamat.setBorder(BorderFactory.createTitledBorder("Alamat"));
 
-        btnSimpan.addActionListener(e -> {
-            try {
-                double harga = Double.parseDouble(txtHarga.getText());
+        String[] kats = {"Laki-laki", "Perempuan"};
+        JComboBox<String> cbKat = new JComboBox<>(kats); cbKat.setBorder(BorderFactory.createTitledBorder("Kategori Penghuni"));
 
-                ArrayList<String[]> data =
-                        FileUtil.readCSV("data/kamar.csv");
+        String[] jenis = {"Standart", "VIP", "VVIP"};
+        JComboBox<String> cbJenis = new JComboBox<>(jenis); cbJenis.setBorder(BorderFactory.createTitledBorder("Jenis Kamar"));
 
-                data.add(new String[]{
-                        txtId.getText(),
-                        txtNomor.getText(),
-                        String.valueOf(harga),
-                        cbStatus.getSelectedItem().toString()
-                });
+        JTextField txtId = new JTextField(); txtId.setBorder(BorderFactory.createTitledBorder("ID Kamar"));
+        JTextField txtHarga = new JTextField(); txtHarga.setBorder(BorderFactory.createTitledBorder("Harga (Angka)"));
 
-                FileUtil.writeCSV("data/kamar.csv", data);
-                parent.reload();
-                dispose();
+        JComboBox<String> cbStat = new JComboBox<>(new String[]{"Kosong", "Terisi"}); cbStat.setBorder(BorderFactory.createTitledBorder("Status"));
 
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Harga harus angka!");
-            }
+        if (oldData != null) {
+            txtNama.setText(oldData[0]); txtAlamat.setText(oldData[1]);
+            cbKat.setSelectedItem(oldData[2]); cbJenis.setSelectedItem(oldData[3]);
+            txtId.setText(oldData[4]); txtHarga.setText(oldData[5]); cbStat.setSelectedItem(oldData[6]);
+        }
+
+        JButton btn = new JButton("SIMPAN");
+        btn.setBackground(Color.decode("#00B7B5")); btn.setForeground(Color.WHITE);
+        btn.addActionListener(e -> {
+            List<String[]> all = FileUtil.read();
+            String[] row = { txtNama.getText(), txtAlamat.getText(), Objects.requireNonNull(cbKat.getSelectedItem()).toString(),
+                    Objects.requireNonNull(cbJenis.getSelectedItem()).toString(), txtId.getText(), txtHarga.getText(), Objects.requireNonNull(cbStat.getSelectedItem()).toString() };
+            if (editIndex == -1) all.add(row); else all.set(editIndex, row);
+            FileUtil.write(all);
+            parent.reload();
+            dispose();
         });
 
-        setLayout(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(8, 8, 8, 8);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-
-        gbc.gridx = 0; gbc.gridy = 0;
-        add(new JLabel("ID"), gbc);
-        gbc.gridx = 1;
-        add(txtId, gbc);
-
-        gbc.gridx = 0; gbc.gridy++;
-        add(new JLabel("Nomor"), gbc);
-        gbc.gridx = 1;
-        add(txtNomor, gbc);
-
-        gbc.gridx = 0; gbc.gridy++;
-        add(new JLabel("Harga"), gbc);
-        gbc.gridx = 1;
-        add(txtHarga, gbc);
-
-        gbc.gridx = 0; gbc.gridy++;
-        add(new JLabel("Status"), gbc);
-        gbc.gridx = 1;
-        add(cbStatus, gbc);
-
-        gbc.gridx = 1; gbc.gridy++;
-        add(btnSimpan, gbc);
-
-        setVisible(true);
+        p.add(txtNama); p.add(txtAlamat); p.add(cbKat); p.add(cbJenis); p.add(txtId); p.add(txtHarga); p.add(cbStat); p.add(btn);
+        add(p); setVisible(true);
     }
 }
