@@ -16,7 +16,7 @@ public class ListKamar extends JFrame {
 
     public ListKamar() {
         setTitle("Data Kamar - Manajemen Kos");
-        setSize(1000, 650); // Ukuran sedikit diperlebar untuk kenyamanan navigasi
+        setSize(1000, 650);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         getContentPane().setBackground(Color.decode("#F4F4F4"));
@@ -26,26 +26,21 @@ public class ListKamar extends JFrame {
         Color secondary = Color.decode("#018790");
         Color accent = Color.decode("#00B7B5");
 
-        // --- BAGIAN ATAS: NAVIGASI & SEARCH ---
-        JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBackground(Color.decode("#F4F4F4"));
+        // --- BAGIAN ATAS: MANAJEMEN DATA & SEARCH ---
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setBackground(Color.decode("#F4F4F4"));
 
-        // Sub-panel Navigasi (Kiri)
-        JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
-        navPanel.setBackground(Color.decode("#F4F4F4"));
+        // Sub-panel Tombol Manajemen Data (Kiri)
+        JPanel dataActionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
+        dataActionPanel.setBackground(Color.decode("#F4F4F4"));
 
-        JButton btnBack = createBtn("← KEMBALI", primary);
-        JButton btnLaporan = createBtn("LIHAT LAPORAN", secondary);
+        JButton btnTambah = createBtn("TAMBAH", accent);
+        JButton btnEdit = createBtn("EDIT", secondary);
+        JButton btnHapus = createBtn("HAPUS", primary);
 
-        btnBack.addActionListener(e -> {
-            new Dashboard(); // Kembali ke Dashboard
-            dispose();
-        });
-
-        btnLaporan.addActionListener(e -> new LaporanKamar()); // Membuka Laporan
-
-        navPanel.add(btnBack);
-        navPanel.add(btnLaporan);
+        dataActionPanel.add(btnTambah);
+        dataActionPanel.add(btnEdit);
+        dataActionPanel.add(btnHapus);
 
         // Sub-panel Search (Kanan)
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 10));
@@ -58,21 +53,21 @@ public class ListKamar extends JFrame {
         searchPanel.add(txtSearch);
         searchPanel.add(btnSearch);
 
-        headerPanel.add(navPanel, BorderLayout.WEST);
-        headerPanel.add(searchPanel, BorderLayout.EAST);
+        topPanel.add(dataActionPanel, BorderLayout.WEST);
+        topPanel.add(searchPanel, BorderLayout.EAST);
 
         // --- BAGIAN TENGAH: TABEL ---
-        String[] kolom = {"Nama Kos", "Alamat", "Jenis", "ID", "Harga", "Status"}; // Struktur kolom terbaru
+        String[] kolom = {"Nama Kos", "Alamat", "Kategori", "Jenis", "ID", "Harga", "Status"};
         model = new DefaultTableModel(kolom, 0) {
             @Override
             public Class<?> getColumnClass(int columnIndex) {
-                if (columnIndex == 4) return Double.class;
+                if (columnIndex == 5) return Double.class; // Index 5 adalah Harga
                 return String.class;
             }
         };
 
         table = new JTable(model);
-        sorter = new TableRowSorter<>(model); // Aktifkan sortir semua kolom
+        sorter = new TableRowSorter<>(model);
         table.setRowSorter(sorter);
         reload();
 
@@ -82,20 +77,21 @@ public class ListKamar extends JFrame {
         header.setForeground(Color.WHITE);
         header.setFont(new Font("Segoe UI", Font.BOLD, 12));
 
+        // Logic Search
         btnSearch.addActionListener(e -> {
             String query = txtSearch.getText();
             if (query.length() == 0) sorter.setRowFilter(null);
-            else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + query, 3)); // Filter pada kolom ID
+            else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + query, 4)); // Index 4 adalah ID
         });
 
-        // --- BAGIAN BAWAH: AKSI DATA ---
-        JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 15));
-        actionPanel.setBackground(Color.decode("#F4F4F4"));
+        // --- BAGIAN BAWAH: NAVIGASI DASHBOARD & LAPORAN ---
+        JPanel bottomNavPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 15));
+        bottomNavPanel.setBackground(Color.decode("#F4F4F4"));
 
-        JButton btnTambah = createBtn("TAMBAH DATA", accent);
-        JButton btnEdit = createBtn("EDIT DATA", secondary);
-        JButton btnHapus = createBtn("HAPUS DATA", primary);
+        JButton btnBack = createBtn("← KEMBALI KE DASHBOARD", primary);
+        JButton btnLaporan = createBtn("LIHAT LAPORAN", secondary);
 
+        // Event Listeners Manajemen Data
         btnTambah.addActionListener(e -> new FormKamar(this));
 
         btnEdit.addActionListener(e -> {
@@ -121,14 +117,19 @@ public class ListKamar extends JFrame {
             }
         });
 
-        actionPanel.add(btnTambah);
-        actionPanel.add(btnEdit);
-        actionPanel.add(btnHapus);
+        btnBack.addActionListener(e -> {
+            new Dashboard();
+            dispose();
+        });
 
-        // Tambahkan semua panel ke Frame
-        add(headerPanel, BorderLayout.NORTH);
+        btnLaporan.addActionListener(e -> new LaporanKamar());
+
+        bottomNavPanel.add(btnBack);
+        bottomNavPanel.add(btnLaporan);
+
+        add(topPanel, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
-        add(actionPanel, BorderLayout.SOUTH);
+        add(bottomNavPanel, BorderLayout.SOUTH);
 
         setVisible(true);
     }
@@ -137,8 +138,12 @@ public class ListKamar extends JFrame {
         data = FileUtil.read();
         model.setRowCount(0);
         for (String[] d : data) {
-            Object[] row = {d[0], d[1], d[2], d[3], Double.parseDouble(d[4]), d[5]};
-            model.addRow(row);
+            try {
+                Object[] row = {d[0], d[1], d[2], d[3], d[4], Double.parseDouble(d[5]), d[6]};
+                model.addRow(row);
+            } catch (Exception e) {
+                model.addRow(d);
+            }
         }
     }
 
@@ -148,6 +153,7 @@ public class ListKamar extends JFrame {
         b.setForeground(Color.WHITE);
         b.setFocusPainted(false);
         b.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        b.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return b;
     }
 }
