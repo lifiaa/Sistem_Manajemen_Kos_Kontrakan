@@ -5,7 +5,7 @@ import java.awt.*;
 
 public class Dashboard extends JFrame {
     public Dashboard() {
-        setTitle("Sistem Manajemen Kos");
+        setTitle("Dashboard - Sistem Manajemen Kos");
         setSize(480, 360);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -18,10 +18,11 @@ public class Dashboard extends JFrame {
         main.setBackground(bg);
 
         JLabel title = new JLabel("SISTEM MANAJEMEN KOS", SwingConstants.CENTER);
-        title.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        title.setFont(new Font("Segoe UI", Font.BOLD, 22));
         title.setForeground(primary);
-        title.setBorder(BorderFactory.createEmptyBorder(30, 0, 30, 0));
+        title.setBorder(BorderFactory.createEmptyBorder(40, 0, 40, 0));
 
+        // Gunakan Warna Secondary untuk navigasi
         JButton btnData = createButton("DATA KAMAR", secondary);
         JButton btnLaporan = createButton("LAPORAN", secondary);
 
@@ -30,7 +31,7 @@ public class Dashboard extends JFrame {
 
         JPanel menu = new JPanel(new GridLayout(2, 1, 20, 20));
         menu.setBackground(bg);
-        menu.setBorder(BorderFactory.createEmptyBorder(20, 80, 20, 80));
+        menu.setBorder(BorderFactory.createEmptyBorder(10, 100, 50, 100));
         menu.add(btnData);
         menu.add(btnLaporan);
 
@@ -44,6 +45,7 @@ public class Dashboard extends JFrame {
         JButton btn = new JButton(text);
         btn.setBackground(color);
         btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
         btn.setFont(new Font("Segoe UI", Font.BOLD, 14));
         return btn;
     }

@@ -6,83 +6,86 @@ import java.awt.*;
 import java.util.List;
 
 public class FormKamar extends JFrame {
+    private JTextField txtNamaKos, txtAlamat, txtId, txtHarga;
+    private JComboBox<String> cbJenis, cbStatus;
+    private ListKamar parent;
     private int editIndex = -1;
-    private String[] existingData = null;
 
-    public FormKamar(ListKamar parent) { initUI(parent); }
+    public FormKamar(ListKamar parent) { this(parent, null, -1); }
+
     public FormKamar(ListKamar parent, String[] data, int index) {
-        this.existingData = data;
+        this.parent = parent;
         this.editIndex = index;
-        initUI(parent);
-    }
 
-    private void initUI(ListKamar parent) {
         setTitle("Form Informasi Kos");
-        setSize(400, 450); // Ukuran sedikit diperbesar
+        setSize(400, 550);
         setLocationRelativeTo(null);
         getContentPane().setBackground(Color.decode("#F4F4F4"));
 
-        JPanel container = new JPanel(new GridLayout(7, 1, 10, 10));
-        container.setBackground(Color.decode("#F4F4F4"));
-        container.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
+        JPanel pnl = new JPanel(new GridLayout(13, 1, 5, 5));
+        pnl.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
+        pnl.setBackground(Color.decode("#F4F4F4"));
 
-        // Input Baru: Nama Kos & Alamat
-        JTextField txtNamaKos = new JTextField();
-        txtNamaKos.setBorder(BorderFactory.createTitledBorder("Nama Kos"));
-
-        JTextField txtAlamat = new JTextField();
-        txtAlamat.setBorder(BorderFactory.createTitledBorder("Alamat"));
-
-        JComboBox<String> cbJenis = new JComboBox<>(new String[]{"Standart", "VIP", "VVIP"});
-        cbJenis.setBorder(BorderFactory.createTitledBorder("Jenis Kamar"));
-
-        JTextField txtId = new JTextField();
-        txtId.setBorder(BorderFactory.createTitledBorder("ID Kamar"));
-
-        JTextField txtHarga = new JTextField();
-        txtHarga.setBorder(BorderFactory.createTitledBorder("Harga (Rp)"));
-
-        JComboBox<String> cbStatus = new JComboBox<>(new String[]{"Kosong", "Terisi"});
-        cbStatus.setBorder(BorderFactory.createTitledBorder("Status"));
-
-        if (existingData != null) {
-            txtNamaKos.setText(existingData[0]);
-            txtAlamat.setText(existingData[1]);
-            cbJenis.setSelectedItem(existingData[2]);
-            txtId.setText(existingData[3]);
-            txtHarga.setText(existingData[4]);
-            cbStatus.setSelectedItem(existingData[5]);
-        }
-
+        // Inisialisasi Komponen
+        txtNamaKos = new JTextField();
+        txtAlamat = new JTextField();
+        cbJenis = new JComboBox<>(new String[]{"Standart", "VIP", "VVIP"});
+        txtId = new JTextField();
+        txtHarga = new JTextField();
+        cbStatus = new JComboBox<>(new String[]{"Kosong", "Terisi"});
         JButton btnSimpan = new JButton("SIMPAN DATA");
-        btnSimpan.setBackground(Color.decode("#00B7B5"));
+        btnSimpan.setBackground(Color.decode("#018790"));
         btnSimpan.setForeground(Color.WHITE);
 
+        // Isi data jika mode EDIT
+        if (data != null) {
+            txtNamaKos.setText(data[0]); txtAlamat.setText(data[1]);
+            cbJenis.setSelectedItem(data[2]); txtId.setText(data[3]);
+            txtHarga.setText(data[4]); cbStatus.setSelectedItem(data[5]);
+        }
+
+        // Event Simpan dengan Exception Handling
         btnSimpan.addActionListener(e -> {
-            List<String[]> allData = FileUtil.read();
-            String[] newData = {
-                    txtNamaKos.getText(), txtAlamat.getText(),
-                    cbJenis.getSelectedItem().toString(), txtId.getText(),
-                    txtHarga.getText(), cbStatus.getSelectedItem().toString()
-            };
+            try {
+                // Validasi Input Angka
+                double harga = Double.parseDouble(txtHarga.getText());
 
-            if (editIndex == -1) allData.add(newData);
-            else allData.set(editIndex, newData);
+                if (txtId.getText().isEmpty() || txtNamaKos.getText().isEmpty()) {
+                    throw new Exception("Nama Kos dan ID tidak boleh kosong!");
+                }
 
-            FileUtil.write(allData);
-            parent.reload();
-            dispose();
+                List<String[]> allData = FileUtil.read();
+                String[] row = {
+                        txtNamaKos.getText(), txtAlamat.getText(),
+                        cbJenis.getSelectedItem().toString(), txtId.getText(),
+                        String.valueOf(harga), cbStatus.getSelectedItem().toString()
+                };
+
+                if (editIndex == -1) allData.add(row);
+                else allData.set(editIndex, row);
+
+                FileUtil.write(allData);
+                parent.reload();
+                dispose();
+
+            } catch (NumberFormatException ex) {
+                // Pesan error jika harga bukan angka
+                JOptionPane.showMessageDialog(this, "Error: Harga harus berupa angka!", "Input Salah", JOptionPane.ERROR_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Peringatan", JOptionPane.WARNING_MESSAGE);
+            }
         });
 
-        container.add(txtNamaKos);
-        container.add(txtAlamat);
-        container.add(cbJenis);
-        container.add(txtId);
-        container.add(txtHarga);
-        container.add(cbStatus);
-        container.add(btnSimpan);
+        // Susun UI
+        pnl.add(new JLabel("Nama Kos")); pnl.add(txtNamaKos);
+        pnl.add(new JLabel("Alamat")); pnl.add(txtAlamat);
+        pnl.add(new JLabel("Jenis Kamar")); pnl.add(cbJenis);
+        pnl.add(new JLabel("ID Kamar")); pnl.add(txtId);
+        pnl.add(new JLabel("Harga (Rp)")); pnl.add(txtHarga);
+        pnl.add(new JLabel("Status")); pnl.add(cbStatus);
+        pnl.add(new JLabel("")); pnl.add(btnSimpan);
 
-        add(container);
+        add(pnl);
         setVisible(true);
     }
 }
