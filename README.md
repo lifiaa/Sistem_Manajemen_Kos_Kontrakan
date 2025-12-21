@@ -22,7 +22,7 @@ Aplikasi "Sistem Manajemen Kos" adalah perangkat lunak berbasis Desktop (Java Sw
 1.  **Prasyarat**: Pastikan kamu sudah menginstal JDK 11 atau versi yang lebih baru.
 2.  **Clone Repositori**:
     ```bash
-    git clone [https://github.com/lifiaa/Sistem_Manajemen_Kos_Kontrakan.git](https://github.com/lifiaa/Sistem_Manajemen_Kos_Kontrakan.git)
+    git clone [https://github.com/lifiaa/Sistem_Manajemen_Kos.git](https://github.com/lifiaa/Sistem_Manajemen_Kos.git)
     ```
 3.  **Buka Proyek**: Buka folder proyek menggunakan IDE favorit kamu (IntelliJ IDEA, NetBeans, atau Eclipse).
 4.  **Run Application**: Cari file `Main.java` di dalam package `org.example.app`, klik kanan, lalu pilih **Run**.
