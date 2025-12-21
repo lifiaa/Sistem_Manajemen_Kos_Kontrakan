@@ -4,53 +4,39 @@ import java.io.*;
 import java.util.*;
 
 public class FileUtil {
-
-    // Lokasi file penyimpanan data
     private static final String FILE_PATH = "data/kamar.csv";
 
-    /**
-     * Membaca seluruh data dari file CSV.
-     * Mendukung pembacaan kolom Nama Kos, Alamat, Jenis, ID, Harga, dan Status.
-     */
     public static List<String[]> read() {
         List<String[]> data = new ArrayList<>();
         File file = new File(FILE_PATH);
 
-        // Pastikan folder 'data' ada agar tidak error saat menulis nanti
-        if (!file.getParentFile().exists()) {
-            file.getParentFile().mkdirs();
-        }
-
-        if (!file.exists()) {
-            return data; // Kembalikan list kosong jika file belum ada
-        }
-
+        // Exception Handling: Menangani file tidak ditemukan
         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
             String line;
             while ((line = br.readLine()) != null) {
-                // Memisahkan data berdasarkan koma
                 if (!line.trim().isEmpty()) {
                     data.add(line.split(","));
                 }
             }
+        } catch (FileNotFoundException e) {
+            System.err.println("Info: File database belum ada. Akan dibuat otomatis saat simpan.");
         } catch (IOException e) {
-            System.err.println("Gagal membaca file: " + e.getMessage());
+            System.err.println("Error: Gagal membaca file: " + e.getMessage());
         }
         return data;
     }
 
-    /**
-     * Menulis kembali seluruh list data ke dalam file CSV.
-     * @param data List berisi array string (6 kolom per baris)
-     */
     public static void write(List<String[]> data) {
-        try (PrintWriter pw = new PrintWriter(new FileWriter(FILE_PATH))) {
+        File file = new File(FILE_PATH);
+        if (!file.getParentFile().exists()) file.getParentFile().mkdirs();
+
+        // Exception Handling: Menangani kegagalan penulisan file
+        try (PrintWriter pw = new PrintWriter(new FileWriter(file))) {
             for (String[] row : data) {
-                // Menggabungkan array menjadi satu baris CSV
                 pw.println(String.join(",", row));
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            System.err.println("Error: Gagal menyimpan data: " + e.getMessage());
         }
     }
 }
