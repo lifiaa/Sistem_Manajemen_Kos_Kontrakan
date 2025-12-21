@@ -1,7 +1,6 @@
 package org.example.app;
 import org.example.view.Dashboard;
 import org.example.view.Login;
-
 import javax.swing.SwingUtilities;
 
 public class Main {
