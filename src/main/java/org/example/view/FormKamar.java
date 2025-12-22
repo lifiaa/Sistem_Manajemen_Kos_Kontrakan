@@ -1,4 +1,5 @@
 package org.example.view;
+
 import org.example.util.FileUtil;
 import javax.swing.*;
 import java.awt.*;
@@ -48,14 +49,38 @@ public class FormKamar extends JFrame {
 
         JButton btn = new JButton("SIMPAN");
         btn.setBackground(Color.decode("#00B7B5")); btn.setForeground(Color.WHITE);
+
         btn.addActionListener(e -> {
-            List<String[]> all = FileUtil.read();
-            String[] row = { txtNama.getText(), txtAlamat.getText(), Objects.requireNonNull(cbKat.getSelectedItem()).toString(),
-                    Objects.requireNonNull(cbJenis.getSelectedItem()).toString(), txtId.getText(), txtHarga.getText(), Objects.requireNonNull(cbStat.getSelectedItem()).toString() };
-            if (editIndex == -1) all.add(row); else all.set(editIndex, row);
-            FileUtil.write(all);
-            parent.reload();
-            dispose();
+            try {
+                if (txtNama.getText().trim().isEmpty() || txtId.getText().trim().isEmpty() || txtHarga.getText().trim().isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Nama, ID, dan Harga wajib diisi!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+
+                String hargaText = txtHarga.getText().replace(".", "").replace(",", ""); // Menghapus titik/koma jika ada
+                double hargaPalsu = Double.parseDouble(hargaText);
+
+                List<String[]> all = FileUtil.read();
+                String[] row = {
+                        txtNama.getText(),
+                        txtAlamat.getText(),
+                        Objects.requireNonNull(cbKat.getSelectedItem()).toString(),
+                        Objects.requireNonNull(cbJenis.getSelectedItem()).toString(),
+                        txtId.getText(),
+                        txtHarga.getText(),
+                        Objects.requireNonNull(cbStat.getSelectedItem()).toString()
+                };
+
+                if (editIndex == -1) all.add(row);
+                else all.set(editIndex, row);
+
+                FileUtil.write(all);
+                parent.reload();
+                dispose();
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Input Harga Salah! Gunakan angka saja (tanpa huruf/simbol).", "Error Input", JOptionPane.ERROR_MESSAGE);
+            }
         });
 
         p.add(txtNama); p.add(txtAlamat); p.add(cbKat); p.add(cbJenis); p.add(txtId); p.add(txtHarga); p.add(cbStat); p.add(btn);
