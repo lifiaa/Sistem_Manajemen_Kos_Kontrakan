@@ -53,7 +53,6 @@ public class LaporanKamar extends JFrame {
     }
 
     private void cetak(List<String[]> data) {
-        // 1. Mengelompokkan data berdasarkan Nama Kos (indeks 0)
         Map<String, List<String[]>> groups = data.stream()
                 .collect(Collectors.groupingBy(d -> d[0]));
 
@@ -75,7 +74,6 @@ public class LaporanKamar extends JFrame {
             pw.println("<p align='center'>Data per Tanggal: " + java.time.LocalDate.now() + "</p><br>");
 
             groups.forEach((namaKos, list) -> {
-                // Ambil info umum dari baris pertama kelompok ini
                 String alamat = list.get(0)[1];
                 String kategoriGender = list.get(0)[2];
                 String badgeClass = kategoriGender.equalsIgnoreCase("Laki-laki") ? "badge-laki" : "badge-perempuan";
@@ -89,7 +87,6 @@ public class LaporanKamar extends JFrame {
                 pw.println("<tr><th>ID UNIT</th><th>JENIS</th><th>HARGA</th><th>STATUS</th></tr>");
 
                 for (String[] k : list) {
-                    // k[4]=ID, k[3]=Jenis, k[5]=Harga, k[6]=Status
                     pw.println("<tr>");
                     pw.println("<td>" + k[4] + "</td>");
                     pw.println("<td>" + k[3] + "</td>");

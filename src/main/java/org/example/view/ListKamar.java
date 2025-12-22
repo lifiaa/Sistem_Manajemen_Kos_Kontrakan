@@ -21,16 +21,13 @@ public class ListKamar extends JFrame {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         getContentPane().setBackground(Color.decode("#F4F4F4"));
 
-        // Definisi Warna Tema
         Color primary = Color.decode("#005461");
         Color secondary = Color.decode("#018790");
         Color accent = Color.decode("#00B7B5");
 
-        // --- BAGIAN ATAS: MANAJEMEN DATA & SEARCH ---
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.setBackground(Color.decode("#F4F4F4"));
 
-        // Sub-panel Tombol Manajemen Data (Kiri)
         JPanel dataActionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
         dataActionPanel.setBackground(Color.decode("#F4F4F4"));
 
@@ -42,7 +39,6 @@ public class ListKamar extends JFrame {
         dataActionPanel.add(btnEdit);
         dataActionPanel.add(btnHapus);
 
-        // Sub-panel Search (Kanan)
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 10));
         searchPanel.setBackground(Color.decode("#F4F4F4"));
 
@@ -56,12 +52,11 @@ public class ListKamar extends JFrame {
         topPanel.add(dataActionPanel, BorderLayout.WEST);
         topPanel.add(searchPanel, BorderLayout.EAST);
 
-        // --- BAGIAN TENGAH: TABEL ---
         String[] kolom = {"Nama Kos", "Alamat", "Kategori", "Jenis", "ID", "Harga", "Status"};
         model = new DefaultTableModel(kolom, 0) {
             @Override
             public Class<?> getColumnClass(int columnIndex) {
-                if (columnIndex == 5) return Double.class; // Index 5 adalah Harga
+                if (columnIndex == 5) return Double.class;
                 return String.class;
             }
         };
@@ -71,27 +66,23 @@ public class ListKamar extends JFrame {
         table.setRowSorter(sorter);
         reload();
 
-        // Styling Table
         JTableHeader header = table.getTableHeader();
         header.setBackground(primary);
         header.setForeground(Color.WHITE);
         header.setFont(new Font("Segoe UI", Font.BOLD, 12));
 
-        // Logic Search
         btnSearch.addActionListener(e -> {
             String query = txtSearch.getText();
             if (query.length() == 0) sorter.setRowFilter(null);
-            else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + query, 4)); // Index 4 adalah ID
+            else sorter.setRowFilter(RowFilter.regexFilter("(?i)" + query, 4));
         });
 
-        // --- BAGIAN BAWAH: NAVIGASI DASHBOARD & LAPORAN ---
         JPanel bottomNavPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 15));
         bottomNavPanel.setBackground(Color.decode("#F4F4F4"));
 
         JButton btnBack = createBtn("← KEMBALI KE DASHBOARD", primary);
         JButton btnLaporan = createBtn("LIHAT LAPORAN", secondary);
 
-        // Event Listeners Manajemen Data
         btnTambah.addActionListener(e -> new FormKamar(this));
 
         btnEdit.addActionListener(e -> {
